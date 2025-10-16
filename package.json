@@ -1,0 +1,12 @@
+{
+  "name": "kingshot-discord-feedback-bot",
+  "version": "1.0.0",
+  "description": "Feedback sorting Discord bot with button controls.",
+  "main": "bot.js",
+  "scripts": {
+    "start": "node bot.js"
+  },
+  "dependencies": {
+    "discord.js": "^14.13.0"
+  }
+}
