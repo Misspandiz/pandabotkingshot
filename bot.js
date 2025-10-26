@@ -1,3 +1,35 @@
+const { Client, GatewayIntentBits, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
+const client = new Client({
+  intents: [
+    GatewayIntentBits.Guilds,
+    GatewayIntentBits.GuildMessages,
+    GatewayIntentBits.MessageContent
+  ]
+});
+
+// Channel mapping
+const CHANNELS = {
+  bug: '1428365238113271819',
+  suggestion: '1428365241330438195',
+  crash: '1428367040867074068'
+};
+
+let counters = { bug: 0, suggestion: 0, crash: 0 };
+const feedbackMessages = { bug: {}, suggestion: {}, crash: {} };
+
+function getTypeSettings(type) {
+  switch (type) {
+    case 'bug': return { color: 0xE53935, count: ++counters.bug, label: 'bug' };
+    case 'suggestion': return { color: 0x5CC47F, count: ++counters.suggestion, label: 'suggestion' };
+    case 'crash': return { color: 0xEDC31A, count: ++counters.crash, label: 'crash' };
+    default: return { color: 0x757575, count: 0, label: 'feedback' };
+  }
+}
+
+client.once('ready', () => {
+  console.log(`Bot is online! Logged in as ${client.user.tag}`);
+});
+
 client.on('messageCreate', async (message) => {
   if (!message.webhookId) return;
 
@@ -17,10 +49,8 @@ client.on('messageCreate', async (message) => {
   }
   if (!feedbackType) return;
 
-  // Remove the /bug etc from content
   const feedbackBody = content.replace(/^\/(bug|crash|suggest(ion)?)\s+/i, '').trim();
 
-  // Extract email, bracketed type, feedback, and info sections:
   const lines = feedbackBody.split('\n');
   const firstLine = lines[0];
 
@@ -58,8 +88,6 @@ client.on('messageCreate', async (message) => {
   if (appInfo) embed.addFields({ name: 'App & Platform', value: appInfo, inline: true });
   if (deviceLine) embed.addFields({ name: 'Device', value: deviceLine, inline: false });
 
-  // Only keep the feedback-relevant fields. No posted by/jump to original!
-
   const actionRow = new ActionRowBuilder().addComponents(
     new ButtonBuilder()
       .setCustomId(`completed-${feedbackType}-${count}`)
@@ -82,3 +110,5 @@ client.on('messageCreate', async (message) => {
     feedbackMessages[feedbackType][count] = sentMsg;
   }
 });
+
+client.login(process.env.DISCORD_TOKEN);
